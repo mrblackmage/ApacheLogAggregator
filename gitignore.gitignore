@@ -1,0 +1,36 @@
+# Папки сборки (НЕ нужны в Git!)
+bin/
+obj/
+out/
+
+# Файлы Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# NuGet
+packages/
+*.nupkg
+
+# Логи и временные файлы
+*.log
+*.tmp
+*.swp
+Thumbs.db
+desktop.ini
+
+# Скачанные файлы (ваши загрузки)
+downloads/
+
+# Настройки с паролями! (ВАЖНО!)
+appsettings.Production.json
+appsettings.Secret.json
+
+# macOS
+.DS_Store
+
+# IDE других разработчиков
+*.idea/
+*.code-workspace
