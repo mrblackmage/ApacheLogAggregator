@@ -1,40 +1,86 @@
 # Apache Log Aggregator
 
-Веб-приложение для агрегации, хранения и анализа access-логов веб-сервера Apache. 
-Позволяет парсить логи, сохранять их в БД, анализировать статистику и загружать файлы логов по URL в реальном времени.
+Приложение для агрегации, хранения и анализа access-логов веб-сервера Apache.
 
-##  Возможности
-- **Авторизация:** Регистрация и вход пользователей с использованием JWT-токенов.
-- **Парсинг логов:** Автоматический (по cron через Hangfire) и принудительный разбор файлов в формате Combined Log Format.
-- **Аналитика:** Фильтрация логов по IP, датам и ключевым словам. Группировка статистики по IP и датам.
-- **Загрузка файлов:** Скачивание логов по URL с отображением прогресса в реальном времени (SignalR/WebSocket).
-- **API:** Полноценный REST API для получения данных в формате JSON.
-- **Обработка ошибок:** Глобальный middleware для удобного вывода ошибок.
+## Возможности
+- ✅ Парсинг логов Apache (Combined Log Format)
+- ✅ Сохранение в MySQL
+- ✅ JWT-авторизация пользователей
+- ✅ Принудительный парсинг по запросу
+- ✅ Автоматический парсинг по cron (Hangfire)
+- ✅ Фильтрация по IP, датам, ключевым словам
+- ✅ Группировка статистики по IP и по дате
+- ✅ Загрузка логов по URL с прогрессом в реальном времени (SignalR)
+- ✅ Просмотр содержимого загруженных файлов
+- ✅ Обработка всех ошибок с удобным выводом
 
-## 🛠 Стек технологий
-- **Backend:** C#, ASP.NET Core 8.0 Web API
-- **База данных:** MySQL 8.0 + Entity Framework Core (Pomelo)
-- **Фоновые задачи:** Hangfire (Cron)
-- **Real-time:** SignalR (WebSocket)
-- **Безопасность:** JWT (JSON Web Tokens), BCrypt
-- **Frontend:** HTML5, CSS3 (Bootstrap 5), JavaScript (Fetch API)
+## Стек
+- C# / ASP.NET Core 8.0
+- MySQL 8 + Entity Framework Core (Pomelo)
+- Hangfire (cron)
+- SignalR (WebSocket для прогресса)
+- JWT (авторизация)
+- HTML + Fetch API + Bootstrap (клиент)
 
-## ⚙️ Конфигурация
-Настройки приложения находятся в файле `appsettings.json`:
-- `ConnectionStrings:DefaultConnection` — строка подключения к MySQL.
-- `Jwt:Secret` — секретный ключ для подписи JWT-токенов.
-- `LogSettings:LogDirectory` — путь к папке с логами Apache.
-- `LogSettings:FileMask` — маска файлов для парсинга (по умолчанию `access*.log`).
-- `LogSettings:CronSchedule` — расписание автоматического парсинга (Cron-выражение).
+## Требования
+- .NET 8 SDK
+- MySQL 8.0+
 
-##  Как запустить
+## Установка и запуск
 
-### Требования
-- .NET 8.0 SDK
-- MySQL Server 8.0+
-
-### Пошаговая инструкция
-1. Клонируйте репозиторий:
+1. Клонируйте репозиторий и перейдите в папку:
    ```bash
-   git clone <URL_ВАШЕГО_РЕПОЗИТОРИЯ>
-   cd ApacheLogAggregator
+   git clone <repo>
+   cd ApacheLogAggregator/src/ApacheLogAggregator.Api
+   ```
+
+2. Настройте `appsettings.json`:
+   - Укажите строку подключения к MySQL (`ConnectionStrings:DefaultConnection`)
+   - Укажите путь к логам (`LogSettings:LogDirectory`) и маску файлов
+   - Задайте секретный ключ JWT (`Jwt:Secret`)
+
+3. Создайте базу данных:
+   ```sql
+   CREATE DATABASE apache_logs CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+   Таблицы создадутся автоматически при первом запуске.
+
+4. Запустите приложение:
+   ```bash
+   dotnet run
+   ```
+
+5. Откройте в браузере: `http://localhost:5000`
+
+6. Зарегистрируйтесь и войдите в систему.
+
+## Cron-задача
+Hangfire автоматически парсит логи согласно расписанию в `LogSettings:CronSchedule` (по умолчанию — каждый час).
+Дашборд Hangfire доступен по адресу `/hangfire`.
+
+## API
+
+| Метод | URL | Описание |
+|-------|-----|----------|
+| POST | `/api/auth/register` | Регистрация |
+| POST | `/api/auth/login` | Получение JWT |
+| GET | `/api/logs?from=&to=&ip=&keyword=` | Список записей |
+| GET | `/api/stats/by-ip` | Группировка по IP |
+| GET | `/api/stats/by-date` | Группировка по дате |
+| POST | `/api/parse/force` | Принудительный парсинг |
+| POST | `/api/download/start` | Загрузка лога по URL |
+| GET | `/api/download` | Список загрузок |
+| GET | `/api/download/{id}/content` | Содержимое файла |
+
+## Обработка ошибок
+Все ошибки возвращаются в формате:
+```json
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Описание ошибки"
+  }
+}
+```
+Клиент показывает alert с сообщением об ошибке.
