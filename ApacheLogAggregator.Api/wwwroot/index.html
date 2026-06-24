@@ -1,0 +1,106 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Apache Log Aggregator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand">📊 Apache Log Aggregator</span>
+            <div>
+                <span class="text-light me-3" id="userInfo"></span>
+                <button type="button" class="btn btn-outline-light btn-sm" onclick="forceParse()">⚡ Парсить</button>
+                <button type="button" class="btn btn-outline-light btn-sm" onclick="showDownloadModal()">⬇ Скачать лог</button>
+                <button type="button" class="btn btn-outline-light btn-sm" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Фильтры -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-md-2">
+                        <label class="form-label small">С даты</label>
+                        <input type="date" id="fromDate" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">По дату</label>
+                        <input type="date" id="toDate" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">IP</label>
+                        <input type="text" id="ipFilter" class="form-control form-control-sm" placeholder="192.168">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Ключевое слово</label>
+                        <input type="text" id="keyword" class="form-control form-control-sm" placeholder="google, api...">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">Группировка</label>
+                        <select id="groupBy" class="form-select form-select-sm">
+                            <option value="">Без группировки</option>
+                            <option value="ip">По IP</option>
+                            <option value="date">По дате</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button class="btn btn-primary btn-sm w-100" onclick="loadData()">🔍</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Результаты -->
+        <div id="results" class="mb-3"></div>
+
+        <!-- Список URL -->
+        <div class="card mb-3">
+            <div class="card-header">🔗 Уникальные URL</div>
+            <div class="card-body">
+                <input type="text" id="urlSearch" class="form-control form-control-sm mb-2" placeholder="Поиск URL..." oninput="loadUrls()">
+                <select id="urlList" class="form-select" size="5"></select>
+            </div>
+        </div>
+
+        <!-- Загрузки -->
+        <div class="card">
+            <div class="card-header">📥 Загруженные логи</div>
+            <div class="card-body">
+                <div id="downloadsList"><p class="text-muted">Нет загрузок</p></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка загрузки -->
+    <div class="modal fade" id="downloadModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Загрузить лог по URL</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="url" id="downloadUrl" class="form-control" placeholder="https://example.com/access.log">
+                    <div class="progress mt-3" style="display:none" id="progressWrap">
+                        <div class="progress-bar" id="progressBar" style="width:0%">0%</div>
+                    </div>
+                    <small id="progressInfo" class="text-muted d-block mt-1"></small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                    <button type="button" class="btn btn-primary" onclick="startDownload()">Скачать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
